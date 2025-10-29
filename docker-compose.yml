@@ -1,0 +1,80 @@
+services:
+  backend:
+    # indiquer le chemain du dockerfile à utiliser
+    build: ./1_backend
+
+    # on définis un nom d'image personalisé
+    image: demo_docker_back:latest
+
+    # nom lisible surle container
+    container_name: flask_api
+
+    #  Mapping du port local 5000 vers le port du conteneur flask (5000)
+    ports:
+      - "5000:5000"
+
+    # injecte le fichier .env qui contient toute les variavles d'environnement
+    env_file:
+      - ./1_backend/.env
+
+    # Ce service (backend) ne démarre qu'après la base de donnée
+    depends_on:
+      - postgres_db
+
+    # si le backend plante, docker relance autamitelmant le container
+    restart: always
+
+    # le backend communique sur un réseau interne "app_network"
+    networks:
+      - app_network
+  frontend:
+    build: 
+      context: ./2_frontend/frontAngular
+      dockerfile: Dockerfile
+
+    image: demo_docker_front:latest
+
+    container_name: angular_app
+
+    ports:
+      - "4200:80"
+
+    depends_on:
+      - backend
+
+    restart: always
+
+    networks:
+      - app_network
+  postgres_db:
+    image: postgres:15-alpine
+
+    container_name: postgres_db
+
+    environment:
+      POSTGRES_DB : booksdb
+      POSTGRES_USER : postgres
+      POSTGRES_PASSWORD : Test!1234
+
+    ports:
+      - "5432:5432"
+
+    # Volumes 
+    # volume 'pgdate' => persiste mes données de ma db
+    # Script SQL soit éxécuté automatiquemet au démarrage du conteneur
+    volumes:
+      - pgdata:/var/lib/postgresssql/data
+      - ./0_db/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro
+
+    restart: always
+
+    networks:
+      - app_network
+networks:
+  app_network:
+    # bridge = réseau interne à docker par default
+    # chaque service pourra communiquer via son "nom"
+    driver: bridge
+
+volumes:
+  pgdata:

@@ -1,0 +1,30 @@
+<div>
+  <h1>Listes des livres</h1>
+
+  <button (click)="loadBoooks()">Recharger la liste</button>
+
+  @if (loading) {
+    <p>Chargmement en cours...</p>
+  }
+
+    @if (errorMessage) {
+    <p>{{errorMessage}}</p>
+  }
+
+  @if (!loading && !errorMessage && books.length > 0) {
+    <ul>
+      @for (book of books; track book) {
+        <li><strong>{{book.title}}</strong> - {{book.author}}</li>
+      } @empty {
+        <p>Aucun livres à afficher</p>
+      }
+    </ul>
+  }
+
+  @if (!loading && !errorMessage && books.length === 0) {
+    <p>Aucun livre trouvé</p>
+  }
+</div>
+
+
+<router-outlet />
